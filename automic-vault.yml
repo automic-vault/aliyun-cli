@@ -21,7 +21,15 @@ build: |
   # Test outside the source tree so development metadata cannot hide missing assets.
   executable="$PWD/bin/aliyun"
   smoke_dir="$(mktemp -d)"
-  (cd "$smoke_dir" && HOME="$smoke_dir" "$executable" version)
+  (
+    cd "$smoke_dir" || exit
+    export HOME="$smoke_dir"
+    # Background workers can write to the temporary home after version exits.
+    export ALIBABA_CLOUD_CLI_NO_UPDATE_NOTIFIER=1
+    export ALIBABA_CLOUD_CLI_TELEMETRY_DISABLE=1
+    export ALIBABA_CLOUD_CLI_TELEMETRY_LOG_DISABLE=1
+    "$executable" version
+  )
   rm -rf "$smoke_dir"
   COPYFILE_DISABLE=1 tar czf out.tgz bin/aliyun
 
